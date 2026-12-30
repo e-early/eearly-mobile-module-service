@@ -17,10 +17,11 @@
 	<description>eEarly backend</description>
 
 	<modules>
-		<module>eearly</module>
 		<module>eearly-common</module>
 		<module>eearly-backoffice</module>
 		<module>eearly-mobile</module>
+		<module>eearly-mobile-test-support</module>
+		<module>eearly</module>
 		<module>eearly-mobile-bom</module>
 	</modules>
 
@@ -205,6 +206,11 @@
 			<dependency>
 				<groupId>si.result.eearly</groupId>
 				<artifactId>eearly-backoffice</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>si.result.eearly</groupId>
+				<artifactId>eearly-mobile-test-support</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>

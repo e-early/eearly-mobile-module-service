@@ -48,6 +48,11 @@
                 <artifactId>eearly-mobile</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>si.result.eearly</groupId>
+                <artifactId>eearly-mobile-test-support</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

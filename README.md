@@ -350,6 +350,56 @@ you need without versions:
 
 For local development, run `./mvnw install` to put the artifacts into your local Maven repository.
 
+### Testing add-ons against the core
+
+`eearly-mobile-test-support` contains the fixtures for tests of modules built on the core (Docker
+required). Declare it in test scope; the version comes from the BOM:
+
+```xml
+<dependency>
+  <groupId>si.result.eearly</groupId>
+  <artifactId>eearly-mobile-test-support</artifactId>
+  <scope>test</scope>
+</dependency>
+```
+
+| Class | Purpose |
+|---|---|
+| `CoreTestEnvironment` | Context initializer: fake configuration, a stub token issuer, random ports, the migrated database |
+| `CorePostgres` | One PostgreSQL container per JVM (`-Deearly.test.postgres-image` overrides the image) |
+| `CoreJwts`, `CoreSecurity` | Patient, admin service and other client tokens; run code as a caller |
+| `ProfileBuilder`, `MeasurementBuilder`, `ScheduleBuilder`, `TestCaretaker`, `CoreMeasurementType` | Test data |
+| `CoreFakePortsConfiguration` | Recording fakes for push, admin service, Keycloak and EHR |
+
+The test application must scan the core the same way a real one does (components, entities and JPA
+repositories under `si.result.eearly`):
+
+```java
+@SpringBootTest(classes = MyAddonTestApplication.class)
+@ContextConfiguration(initializers = CoreTestEnvironment.class)
+@Import(CoreFakePortsConfiguration.class)
+class MyAddonTest {
+
+  @Autowired ProfileServiceGrpcFacade profiles;
+  @Autowired ProfileRepository profileRepository;
+  @Autowired RecordingAdminServiceClient adminService;
+
+  @Test
+  void patientChangesLanguage() {
+    UUID userId = profileRepository.save(ProfileBuilder.profile().build()).getUserId();
+
+    var response = CoreSecurity.callAs(CoreJwts.patient(userId), () -> profiles.updateLanguage(
+        UpdateLanguageRequest.newBuilder().setLanguage("en").build()));
+
+    assertEquals("en", response.getLanguage());
+    assertEquals(1, adminService.languageChanges().size());
+  }
+}
+```
+
+Calling a facade directly skips the gRPC access rules. The database and the cached context are shared
+between tests, so use new ids and `reset()` the fakes.
+
 ### Versioning and releases
 
 All POMs, including the BOM, carry the same literal version. A release sets that version in every `pom.xml`,
