@@ -1,14 +1,12 @@
-FROM maven:3.9.9-eclipse-temurin-21 AS build
+FROM maven:3.9.9-eclipse-temurin-23 AS build
 
 WORKDIR /build
 
 COPY . .
 
-COPY settings.xml /root/.m2/settings.xml
+RUN mvn -B -ntp clean package -DskipTests
 
-RUN mvn clean deploy
-
-FROM eclipse-temurin:21-jdk
+FROM eclipse-temurin:23-jdk
 
 WORKDIR /app
 

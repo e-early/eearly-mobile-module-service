@@ -21,6 +21,7 @@
 		<module>eearly-common</module>
 		<module>eearly-backoffice</module>
 		<module>eearly-mobile</module>
+		<module>eearly-mobile-bom</module>
 	</modules>
 
 	<properties>
@@ -56,19 +57,6 @@
 			<url>https://nexus.result.si/repository/r3-release/</url>
 		</repository>
 	</repositories>
-
-    <distributionManagement>
-        <repository>
-            <id>e-early-backend-release</id>
-            <name>eEarly Backend Release</name>
-            <url>https://nexus.result.si/repository/eearly-backend-release/</url>
-        </repository>
-        <snapshotRepository>
-            <id>e-early-backend-snapshot</id>
-            <name>eEarly Backend Snapshot</name>
-            <url>https://nexus.result.si/repository/eearly-backend-snapshot/</url>
-        </snapshotRepository>
-    </distributionManagement>
 
 	<dependencyManagement>
 		<dependencies>
@@ -264,6 +252,21 @@
 				<configuration>
 					<skip>true</skip>
 				</configuration>
+			</plugin>
+			<!-- Sources jars for the published library modules; the app module sets maven.source.skip -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-source-plugin</artifactId>
+				<version>3.3.1</version>
+				<executions>
+					<execution>
+						<id>attach-sources</id>
+						<phase>package</phase>
+						<goals>
+							<goal>jar-no-fork</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
       <plugin>
         <groupId>com.amashchenko.maven.plugin</groupId>
