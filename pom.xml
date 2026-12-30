@@ -35,7 +35,8 @@
 		<keycloak.version>25.0.4</keycloak.version>
 		<ehrbase.version>2.21.0</ehrbase.version>
 		<junit-jupiter.version>5.10.3</junit-jupiter.version>
-		<testcontainers.version>1.20.1</testcontainers.version>
+		<!-- 1.21.4 and later talk to Docker Engine 29+ (minimum API 1.40) -->
+		<testcontainers.version>1.21.4</testcontainers.version>
 		<maven-surefire-plugin.version>3.1.0</maven-surefire-plugin.version>
 		<protoc.version>3.25.6</protoc.version>
 		<!-- Must match the io.grpc version actually pulled in transitively by
