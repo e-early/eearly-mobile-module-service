@@ -26,29 +26,7 @@ Modules:
 This project's internal `si.result.r3` library (`r3-rest-filter`) is resolved from Result's Nexus
 (`https://nexus.result.si/repository/r3-release/`, declared in the root `pom.xml`) until it is
 published publicly, so building (`mvn package`) needs access to it (VPN); reads are anonymous, so
-no `~/.m2/settings.xml` credentials are needed for that. The settings below are only needed if you want to `mvn deploy` (publish) to the internal
-`eearly-backend-release`/`eearly-backend-snapshot` repos:
-
-```xml
-<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
-          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd">
-  <servers>
-    <server>
-      <id>e-early-backend-snapshot</id>
-      <username>[your_username]</username>
-      <password>[your_password]</password>
-    </server>
-    <server>
-      <id>e-early-backend-release</id>
-      <username>[your_username]</username>
-      <password>[your_password]</password>
-    </server>
-  </servers>
-</settings>
-```
-
-Use your domain username/password.
+no `~/.m2/settings.xml` credentials are needed for that.
 
 ### Related services (local E2E)
 
@@ -89,6 +67,13 @@ Start `eearly-mobile-module-keycloak` locally (see its README) so it's reachable
 - `admin-service` → used by `eearly-admin-module-service` (`MOBILE_KEYCLOAK_ADMIN_CLIENT_SECRET`), not needed by this service itself
 
 ### 3. Environment
+
+Configuration layering: the core defaults live in the `eearly-common` library
+(`eearly-common/src/main/resources/eearly-mobile-defaults.yml`) and have the lowest precedence.
+The app's own `eearly/src/main/resources/application.yml` (app-level settings only), profile
+files, environment variables and system properties override them. Libraries `eearly-common`,
+`eearly-backoffice` and `eearly-mobile` are plain jars; only `eearly` is the runnable app. The
+default logging policy (`logback-spring.xml`) is packaged in `eearly-common` too.
 
 The app reads everything from environment variables (no `application-local.yaml` profile) —
 Spring does **not** auto-load `.env`. Copy [`.env.example`](.env.example) to `.env`, fill in the
@@ -138,7 +123,7 @@ so existing clients still work; they just won't receive a push notification.
 The bundled migration (`eearly-common/src/main/resources/db/migration/common/V1__consolidated_schema.sql`)
 runs automatically on every startup via the app's own `FlywayInitializer`, which creates the
 `DB_SCHEMA` schema and tables for you if they don't already exist. This is independent of
-`spring.flyway.enabled` (`false` by default in `application.yml`) — **do not** set
+`spring.flyway.enabled` (`false` by default in the core defaults) — **do not** set
 `SPRING_FLYWAY_ENABLED=true`, it only turns on Spring Boot's own Flyway autoconfiguration, which
 registers a bean with the same name as `FlywayInitializer` and crashes the app on startup.
 
@@ -336,6 +321,42 @@ To send them, provide a bean of type `si.result.eearly.service.push.PushNotifica
 an add-on module on the classpath. Its bean replaces the default logging implementation, which
 registers only when no other `PushNotificationService` bean exists.
 
+## Using the core as a library
+
+The library modules and the BOM `eearly-mobile-bom` are published by internal CI from `main` (snapshots) and from
+`v*` tags (releases). The runnable `eearly` application is not published. Import the BOM and add the library modules
+you need without versions:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>si.result.eearly</groupId>
+      <artifactId>eearly-mobile-bom</artifactId>
+      <version>1.0.0-SNAPSHOT</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+
+<dependencies>
+  <dependency>
+    <groupId>si.result.eearly</groupId>
+    <artifactId>eearly-mobile</artifactId>
+  </dependency>
+</dependencies>
+```
+
+For local development, run `./mvnw install` to put the artifacts into your local Maven repository.
+
+### Versioning and releases
+
+All POMs, including the BOM, carry the same literal version. A release sets that version in every `pom.xml`,
+tags the commit `v<version>`, and then sets the next `-SNAPSHOT` version.
+
+---
+
 ## Troubleshooting
 
 ### Nexus / Maven resolve failure
@@ -343,12 +364,11 @@ registers only when no other `PushNotificationService` bean exists.
 This project's internal `si.result.r3:r3-rest-filter` library is resolved from Result's Nexus until
 it is published publicly, so `mvn package` needs VPN access to `https://nexus.result.si`. If you hit a
 resolve failure for other artifacts, it's most likely a public one (Maven Central); retry, or check
-your network. `~/.m2/settings.xml` credentials are only needed for `mvn deploy` (publishing to the
-internal repos).
+your network.
 
 ### App fails on startup with a missing/unset environment variable
 
-Most config keys in `eearly/src/main/resources/application.yml` have no default — double-check
+Most config keys in the core defaults (`eearly-common/src/main/resources/eearly-mobile-defaults.yml`) have no default — double-check
 the exports in [Environment](#3-environment) above, in particular `DB_URL`, `DB_USERNAME`,
 `DB_PASSWORD`, `KEYCLOAK_URL`, `EHR_BASE_URL`, `EHR_KEYCLOAK_BASE_URL`,
 `EHR_KEYCLOAK_CLIENT_SECRET`, `ONBOARDING_API_BASE_URL`, `ONBOARDING_BASE_URL`,
