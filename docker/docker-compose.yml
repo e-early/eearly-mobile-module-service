@@ -35,7 +35,8 @@ services:
       - EEARLY_KEYCLOAK_REALM=eEarly
       - EEARLY_KEYCLOAK_PROXY_HOST_HEADER=false
       - EEARLY_KEYCLOAK_CLIENT_ID=eearly-backend
-      - EEARLY_KEYCLOAK_CLIENT_SECRET=bA3F5CNd4KIZbnpNtEVi7b6zNdX7CbVd
+      # Secret of the eearly-backend client in your local Keycloak; set it in docker/.env
+      - EEARLY_KEYCLOAK_CLIENT_SECRET=${EEARLY_KEYCLOAK_CLIENT_SECRET}
     extra_hosts:
       - host.docker.internal:host-gateway
     volumes:
